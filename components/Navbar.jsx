@@ -7,10 +7,10 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 
 const navLinks = [
-  { name: "Home", href: "/" },
-  { name: "Services", href: "/services" },
-  { name: "Platforms", href: "/platforms" },
-  { name: "Social", href: "/social" },
+  { name: "Home", href: "/#home" },
+  { name: "Services", href: "/#services" },
+  { name: "Platforms", href: "/#platforms" },
+  { name: "Social", href: "/#social" },
   { name: "Giveaway", href: "/giveaway" },
 ];
 
@@ -24,6 +24,36 @@ export default function Navbar() {
   const profileRef = useRef(null);
 
   const closeMenu = () => setIsMenuOpen(false);
+
+  // SECTION NAVIGATION
+  const handleNavClick = (e, href) => {
+    closeMenu();
+    setIsProfileOpen(false);
+
+    if (!href.startsWith("/#")) return;
+
+    const sectionId = href.replace("/#", "");
+
+    // If already on homepage, smoothly scroll to section
+    if (window.location.pathname === "/") {
+      const section = document.getElementById(sectionId);
+
+      if (section) {
+        e.preventDefault();
+
+        const offset = 90;
+        const sectionPosition =
+          section.getBoundingClientRect().top + window.scrollY;
+
+        window.scrollTo({
+          top: sectionPosition - offset,
+          behavior: "smooth",
+        });
+
+        window.history.replaceState({}, "", href);
+      }
+    }
+  };
 
   const openChat = () => {
     closeMenu();
@@ -63,6 +93,26 @@ export default function Navbar() {
   }, [session?.user?.image]);
 
   useEffect(() => {
+    const handleProfileUpdate = (event) => {
+      if (event.detail) {
+        setProfile((prev) => ({
+          ...prev,
+          ...event.detail,
+        }));
+      }
+    };
+
+    window.addEventListener("profile-updated", handleProfileUpdate);
+
+    return () => {
+      window.removeEventListener(
+        "profile-updated",
+        handleProfileUpdate
+      );
+    };
+  }, []);
+
+  useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
         setIsProfileOpen(false);
@@ -76,11 +126,9 @@ export default function Navbar() {
     };
   }, []);
 
-  const displayName =
-    profile?.name || session?.user?.name || "User";
+  const displayName = profile?.name || session?.user?.name || "User";
 
-  const displayEmail =
-    profile?.email || session?.user?.email || "";
+  const displayEmail = profile?.email || session?.user?.email || "";
 
   const avatarInitial = (
     displayName || displayEmail || "U"
@@ -118,6 +166,7 @@ export default function Navbar() {
             <Link
               key={link.name}
               href={link.href}
+              onClick={(e) => handleNavClick(e, link.href)}
               className="rounded-full px-4 py-1.5 text-sm font-medium text-gray-300 transition-all duration-300 hover:bg-[#f4c44e]/10 hover:text-[#f4c44e]"
             >
               {link.name}
@@ -298,7 +347,7 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
-                onClick={closeMenu}
+                onClick={(e) => handleNavClick(e, link.href)}
                 className="border-b border-white/5 py-4 text-sm font-medium text-gray-300 transition-colors hover:text-[#f4c44e]"
               >
                 {link.name}

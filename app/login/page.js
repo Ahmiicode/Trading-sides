@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -72,6 +73,7 @@ export default function LoginPage() {
         }
 
         setIsSignUp(false);
+        setShowPassword(false);
 
         setForm((prev) => ({
           ...prev,
@@ -161,20 +163,64 @@ export default function LoginPage() {
             />
           </div>
 
+          {/* PASSWORD WITH SHOW / HIDE */}
           <div>
             <label className="block text-xs font-medium text-zinc-300 mb-1.5">
               Password
             </label>
 
-            <input
-              type="password"
-              name="password"
-              required
-              value={form.password}
-              onChange={handleChange}
-              placeholder="••••••••"
-              className="w-full rounded-lg border border-white/10 bg-[#12141a] px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#f4c44e]"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                required
+                value={form.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+                className="w-full rounded-lg border border-white/10 bg-[#12141a] px-4 py-2.5 pr-12 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#f4c44e]"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#f4c44e] transition cursor-pointer"
+              >
+                {showPassword ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                    <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 10 7-0.4 1-1.3 2.3-2.7 3.5" />
+                    <path d="M6.2 6.2C3.9 7.6 2.5 10 2 12c1 2.5 5 7 10 7 1.2 0 2.3-.2 3.3-.7" />
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
 
           {error && (
@@ -231,6 +277,7 @@ export default function LoginPage() {
               setIsSignUp((prev) => !prev);
               setError("");
               setSuccess("");
+              setShowPassword(false);
             }}
             className="font-semibold text-[#f4c44e] hover:underline cursor-pointer"
           >
