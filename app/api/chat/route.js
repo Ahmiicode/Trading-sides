@@ -45,7 +45,7 @@ export async function POST(request) {
       );
     }
 
-    // Connect MongoDB
+    // Connect 
     await connectDB();
 
     // Find or create chat
