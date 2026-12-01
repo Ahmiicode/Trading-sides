@@ -4,6 +4,15 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import User from "@/models/User";
 
+const getBaseUrl = () => {
+  return (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.NODE_ENV === "production"
+      ? "https://tradingsides.com"
+      : "http://localhost:3000")
+  ).replace(/\/$/, "");
+};
+
 async function verifyToken(token) {
   if (!token || typeof token !== "string") {
     return { success: false, error: "Invalid verification token." };
@@ -39,26 +48,24 @@ async function verifyToken(token) {
 
 // Email link verification (GET)
 export async function GET(req) {
+  const baseUrl = getBaseUrl();
+
   try {
-    const { searchParams, origin } = new URL(req.url);
+    const { searchParams } = new URL(req.url);
     const token = searchParams.get("token");
 
     const result = await verifyToken(token);
 
-    if (result.success) {
-      return NextResponse.redirect(
-        new URL("/login?verified=success", origin)
-      );
-    }
+    const redirectUrl = result.success
+      ? `${baseUrl}/login?verified=success`
+      : `${baseUrl}/login?verified=failed`;
 
-    return NextResponse.redirect(
-      new URL("/login?verified=failed", origin)
-    );
+    return NextResponse.redirect(redirectUrl);
   } catch (error) {
     console.error("Email verification error:", error);
 
     return NextResponse.redirect(
-      new URL("/login?verified=failed", req.url)
+      `${baseUrl}/login?verified=failed`
     );
   }
 }
