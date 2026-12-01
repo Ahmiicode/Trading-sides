@@ -31,7 +31,6 @@ export default function Navbar() {
     window.dispatchEvent(new Event("open-chatbot"));
   };
 
-  // Fetch latest profile from database
   const fetchProfile = useCallback(async () => {
     if (!session?.user) return;
 
@@ -51,42 +50,18 @@ export default function Navbar() {
     }
   }, [session?.user]);
 
-  // Load profile when authenticated
   useEffect(() => {
     if (status === "authenticated") {
       fetchProfile();
-    } else if (status === "unauthenticated") {
+    } else {
       setProfile(null);
     }
   }, [status, fetchProfile]);
 
-  // Listen for instant profile updates
-  useEffect(() => {
-    const handleProfileUpdate = (event) => {
-      if (event.detail) {
-        setProfile((prev) => ({
-          ...prev,
-          ...event.detail,
-        }));
-      }
-    };
-
-    window.addEventListener("profile-updated", handleProfileUpdate);
-
-    return () => {
-      window.removeEventListener(
-        "profile-updated",
-        handleProfileUpdate
-      );
-    };
-  }, []);
-
-  // Reset avatar error when image changes
   useEffect(() => {
     setImgError(false);
   }, [session?.user?.image]);
 
-  // Close profile dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
