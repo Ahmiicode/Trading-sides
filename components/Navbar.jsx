@@ -379,19 +379,11 @@ export default function Navbar() {
               <Link
                 href="/login"
                 onClick={closeMenu}
-                className="border-b border-white/5 py-4 text-sm font-medium text-[#f4c44e] transition-colors hover:text-[#ffd363]"
+                className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-[#f4c44e] px-6 py-3 text-sm font-semibold text-[#101114] transition-colors hover:bg-[#ffd363]"
               >
-                Login / Sign Up
+                Login 
               </Link>
             )}
-
-            <Link
-              href="/contact"
-              onClick={closeMenu}
-              className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-[#f4c44e] px-6 py-3 text-sm font-semibold text-[#101114] transition-colors hover:bg-[#ffd363]"
-            >
-              Contact Us
-            </Link>
           </div>
         </div>
       )}
